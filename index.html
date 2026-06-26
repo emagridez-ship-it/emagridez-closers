@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emagridez · Controle de Ligações</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue:    #185FA5;
+    --blue-lt: #E6F1FB;
+    --green:   #1D9E75;
+    --green-lt:#E1F5EE;
+    --amber:   #BA7517;
+    --amber-lt:#FAEEDA;
+    --red:     #A32D2D;
+    --red-lt:  #FCEBEB;
+    --gray:    #5F5E5A;
+    --gray-lt: #F1EFE8;
+    --gray-bd: #D3D1C7;
+    --text:    #2C2C2A;
+    --text2:   #5F5E5A;
+    --text3:   #888780;
+    --bg:      #ffffff;
+    --bg2:     #F7F6F2;
+    --bg3:     #F1EFE8;
+    --radius:  8px;
+    --radius-lg: 12px;
+  }
+
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg2); color: var(--text); font-size: 14px; min-height: 100vh; }
+
+  /* LOGIN */
+  .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg2); }
+  .login-card { background: var(--bg); border: 0.5px solid var(--gray-bd); border-radius: var(--radius-lg); padding: 2rem; width: 340px; }
+  .login-logo { font-size: 18px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+  .login-logo span { color: var(--blue); }
+  .login-sub { font-size: 13px; color: var(--text2); margin-bottom: 1.5rem; }
+  .login-card label { font-size: 12px; font-weight: 500; color: var(--text2); display: block; margin-bottom: 5px; }
+  .login-card select, .login-card input { width: 100%; padding: 9px 12px; border: 0.5px solid var(--gray-bd); border-radius: var(--radius); font-size: 14px; background: var(--bg); color: var(--text); margin-bottom: 12px; }
+  .login-card select:focus, .login-card input:focus { outline: none; border-color: var(--blue); }
+  .btn-login { width: 100%; padding: 10px; background: var(--blue); color: #fff; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer; }
+  .btn-login:hover { opacity: .92; }
+  .login-error { font-size: 12px; color: var(--red); background: var(--red-lt); border: 0.5px solid #F7C1C1; border-radius: var(--radius); padding: 8px 12px; margin-bottom: 12px; display: none; }
+  .login-hint { font-size: 11px; color: var(--text3); margin-top: 1rem; text-align: center; line-height: 1.5; }
+
+  /* APP SHELL */
+  .app-wrap { display: none; flex-direction: column; min-height: 100vh; }
+  .topbar { background: var(--bg); border-bottom: 0.5px solid var(--gray-bd); padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; height: 52px; position: sticky; top: 0; z-index: 10; }
+  .topbar-logo { font-size: 14px; font-weight: 500; }
+  .topbar-logo span { color: var(--blue); }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .user-chip { font-size: 12px; color: var(--text2); background: var(--bg2); padding: 4px 10px; border-radius: 99px; border: 0.5px solid var(--gray-bd); }
+  .btn-logout { font-size: 12px; color: var(--text2); background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  .btn-logout:hover { color: var(--red); }
+
+  .nav { background: var(--bg); border-bottom: 0.5px solid var(--gray-bd); padding: 0 1.5rem; display: flex; gap: 4px; }
+  .nav-tab { padding: 10px 14px; font-size: 13px; cursor: pointer; border: none; background: none; color: var(--text2); border-bottom: 2px solid transparent; transition: all .15s; }
+  .nav-tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 500; }
+  .nav-tab:hover:not(.active) { color: var(--text); }
+
+  .main { padding: 1.5rem; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+  /* CARDS E GRIDS */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .kpi { background: var(--bg); border: 0.5px solid var(--gray-bd); border-radius: var(--radius); padding: 14px; }
+  .kpi .v { font-size: 24px; font-weight: 500; color: var(--text); }
+  .kpi .l { font-size: 11px; color: var(--text2); margin-top: 3px; }
+  .kpi .d { font-size: 11px; margin-top: 4px; font-weight: 500; }
+  .d-up { color: var(--green); }
+  .d-dn { color: var(--red); }
+
+  .card { background: var(--bg); border: 0.5px solid var(--gray-bd); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .card-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+
+  .closer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1rem; }
+  .closer-card { background: var(--bg); border: 0.5px solid var(--gray-bd); border-radius: var(--radius-lg); overflow: hidden; }
+  .closer-head { padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; flex-shrink: 0; }
+  .closer-name { font-size: 13px; font-weight: 500; }
+  .closer-role { font-size: 11px; color: var(--text2); }
+  .closer-stats { padding: 10px 14px; border-top: 0.5px solid var(--gray-bd); }
+  .stat-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; }
+  .stat-row .sl { color: var(--text2); }
+  .stat-row .sv { font-weight: 500; }
+  .prog-wrap { margin-top: 8px; }
+  .prog-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+  .prog-bar { height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 2px; transition: width .4s; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+
+  /* TABELA */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { background: var(--bg2); padding: 8px 10px; text-align: left; font-weight: 500; color: var(--text2); border: 0.5px solid var(--gray-bd); white-space: nowrap; }
+  td { padding: 8px 10px; border: 0.5px solid var(--gray-bd); vertical-align: middle; color: var(--text); }
+  tr:nth-child(even) td { background: var(--bg2); }
+  .empty-row td { text-align: center; padding: 24px; color: var(--text2); }
+
+  /* BADGES */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+  .b-fechou   { background: var(--green-lt); color: var(--green); }
+  .b-retorno  { background: var(--blue-lt);  color: var(--blue); }
+  .b-objecao  { background: var(--amber-lt); color: var(--amber); }
+  .b-perdido  { background: var(--red-lt);   color: var(--red); }
+  .b-tentativa{ background: var(--bg3);      color: var(--text2); }
+
+  /* FILTROS */
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  .filter-bar select, .filter-bar input[type=date] { font-size: 12px; padding: 6px 10px; border: 0.5px solid var(--gray-bd); border-radius: var(--radius); background: var(--bg); color: var(--text); }
+  .filter-bar input[type=date] { color: var(--text); }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .fg { display: flex; flex-direction: column; gap: 5px; }
+  .fg.full { grid-column: 1 / -1; }
+  .fg label { font-size: 12px; font-weight: 500; color: var(--text2); }
+  .fg input, .fg select, .fg textarea { padding: 8px 10px; border: 0.5px solid var(--gray-bd); border-radius: var(--radius); font-size: 13px; color: var(--text); background: var(--bg); font-family: inherit; }
+  .fg input:focus, .fg select:focus, .fg textarea:focus { outline: none; border-color: var(--blue); }
+  .fg textarea { resize: vertical; min-height: 70px; }
+  .result-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ro { padding: 6px 12px; border-radius: var(--radius); font-size: 12px; cursor: pointer; border: 0.5px solid var(--gray-bd); background: var(--bg2); color: var(--text2); transition: all .15s; user-select: none; }
+  .ro:hover { border-color: var(--blue); }
+  .ro.sel-fechou   { background: var(--green-lt); color: var(--green); border-color: var(--green); font-weight: 500; }
+  .ro.sel-retorno  { background: var(--blue-lt);  color: var(--blue);  border-color: var(--blue); font-weight: 500; }
+  .ro.sel-objecao  { background: var(--amber-lt); color: var(--amber); border-color: var(--amber); font-weight: 500; }
+  .ro.sel-perdido  { background: var(--red-lt);   color: var(--red);   border-color: var(--red); font-weight: 500; }
+  .ro.sel-tentativa{ background: var(--bg3);      color: var(--text2); border-color: var(--gray); font-weight: 500; }
+  .btn-row { display: flex; gap: 8px; justify-content: flex-end; }
+  .btn { padding: 8px 18px; border-radius: var(--radius); font-size: 13px; cursor: pointer; border: 0.5px solid var(--gray-bd); background: var(--bg2); color: var(--text); font-family: inherit; display: inline-flex; align-items: center; gap: 5px; }
+  .btn:hover { background: var(--bg3); }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-primary:hover { opacity: .9; }
+  .btn-danger { background: var(--red-lt); color: var(--red); border-color: #F7C1C1; }
+
+  /* ALERTAS */
+  .alert { border-radius: var(--radius); padding: 10px 14px; font-size: 13px; margin-bottom: 12px; display: none; }
+  .alert-ok  { background: var(--green-lt); border: 0.5px solid #9FE1CB; color: var(--green); }
+  .alert-err { background: var(--red-lt);   border: 0.5px solid #F7C1C1; color: var(--red); }
+
+  /* OBJEÇÕES CHART */
+  .ob-row { display: flex; align-items: center; gap: 10px; font-size: 12px; margin-bottom: 5px; }
+  .ob-lbl { width: 140px; color: var(--text2); flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ob-bar-wrap { flex: 1; background: var(--bg3); border-radius: 2px; height: 7px; overflow: hidden; }
+  .ob-bar { height: 100%; border-radius: 2px; }
+  .ob-val { width: 24px; text-align: right; font-weight: 500; }
+
+  /* TIMELINE */
+  .tl-item { display: flex; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--bg3); align-items: flex-start; }
+  .tl-item:last-child { border-bottom: none; }
+  .tl-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .tl-body { flex: 1; min-width: 0; }
+  .tl-name { font-size: 12px; font-weight: 500; }
+  .tl-detail { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .tl-time { font-size: 11px; color: var(--text3); white-space: nowrap; }
+
+  .chip { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 10px; background: var(--bg3); color: var(--text2); margin-left: 6px; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .save-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 4px; }
+  .save-dot.saving { background: var(--amber); }
+  .save-txt { font-size: 11px; color: var(--text2); }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="login-wrap">
+  <div class="login-card">
+    <div class="login-logo"><span>Emagridez</span> · Closers</div>
+    <div class="login-sub">Controle de ligações da equipe comercial</div>
+    <div class="login-error" id="login-error"></div>
+    <label>Usuário</label>
+    <select id="login-user">
+      <option value="">Selecione...</option>
+      <option value="gestor">Gestor</option>
+      <option value="c1">Closer 1 · Consultivo</option>
+      <option value="c2">Closer 2 · Fechamento</option>
+      <option value="c3">Closer 3 · Reativação</option>
+    </select>
+    <label>PIN de acesso</label>
+    <input type="password" id="login-pin" placeholder="••••" maxlength="6" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn-login" onclick="doLogin()">Entrar</button>
+    <div class="login-hint">Gestor: 0000 · C1: 1111 · C2: 2222 · C3: 3333<br>Altere os PINs no servidor após a implantação.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app-wrap" id="app-wrap">
+  <div class="topbar">
+    <div class="topbar-logo"><span>Emagridez</span> · controle de ligações</div>
+    <div class="topbar-right">
+      <span class="save-dot" id="save-dot"></span><span class="save-txt" id="save-txt">pronto</span>
+      <span class="user-chip" id="user-chip"></span>
+      <button class="btn-logout" onclick="doLogout()"><i class="ti ti-logout"></i> Sair</button>
+    </div>
+  </div>
+
+  <div class="nav" id="main-nav"></div>
+
+  <div class="main">
+    <!-- GESTOR VIEW -->
+    <div class="view" id="view-gestor">
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="closer-grid" id="closer-grid"></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Objeções mais frequentes</div>
+          <div id="ob-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Últimas ligações</div>
+          <div id="timeline"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          Log completo
+          <button class="btn btn-danger" onclick="clearAll()" style="font-size:11px;padding:5px 10px"><i class="ti ti-trash"></i> Apagar tudo</button>
+        </div>
+        <div class="filter-bar">
+          <select id="f-closer" onchange="renderLog()">
+            <option value="">Todos os closers</option>
+            <option value="C1">C1 · Consultivo</option>
+            <option value="C2">C2 · Fechamento</option>
+            <option value="C3">C3 · Reativação</option>
+          </select>
+          <select id="f-result" onchange="renderLog()">
+            <option value="">Todos os resultados</option>
+            <option>Fechou</option><option>Retorno agendado</option>
+            <option>Objeção</option><option>Perdido</option><option>Sem resposta</option>
+          </select>
+          <input type="date" id="f-date" onchange="renderLog()">
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Data</th><th>Hora</th><th>Closer</th><th>Lead</th><th>Estágio</th><th>Resultado</th><th>Objeção</th><th>Próx. passo</th></tr></thead>
+            <tbody id="log-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLOSER VIEW -->
+    <div class="view" id="view-closer">
+      <div class="card">
+        <div class="card-title">Registrar nova ligação</div>
+        <div class="alert alert-ok" id="form-ok"><i class="ti ti-check"></i> Ligação registrada!</div>
+        <div class="alert alert-err" id="form-err"></div>
+        <div class="form-grid">
+          <div class="fg"><label>Nome do lead</label><input type="text" id="f-lead" placeholder="Ex: Ana Lima"></div>
+          <div class="fg"><label>Horário</label><input type="time" id="f-time"></div>
+          <div class="fg"><label>Estágio do lead</label>
+            <select id="f-estagio">
+              <option>Contato inicial</option><option>Aquecimento Consultivo</option>
+              <option>Qualificação + Oferta</option><option>Fechamento e Pagamento</option>
+            </select>
+          </div>
+          <div class="fg"><label>Objeção revelada</label>
+            <select id="f-objecao">
+              <option value="">Nenhuma</option>
+              <option>Preço alto</option><option>Precisa pensar</option>
+              <option>Falar com cônjuge</option><option>Medo do remédio</option>
+              <option>Sem tempo agora</option><option>Outro</option>
+            </select>
+          </div>
+          <div class="fg full"><label>Resultado da ligação</label>
+            <div class="result-opts" id="result-opts">
+              <div class="ro" onclick="selResult('Fechou',this)">Fechou</div>
+              <div class="ro" onclick="selResult('Retorno agendado',this)">Retorno agendado</div>
+              <div class="ro" onclick="selResult('Objeção',this)">Objeção</div>
+              <div class="ro" onclick="selResult('Perdido',this)">Perdido</div>
+              <div class="ro" onclick="selResult('Sem resposta',this)">Sem resposta</div>
+            </div>
+          </div>
+          <div class="fg full"><label>Próximo passo</label><input type="text" id="f-proximo" placeholder="Ex: Ligar quinta às 10h, enviar proposta..."></div>
+          <div class="fg full"><label>Anotações</label><textarea id="f-notas" placeholder="Tom da conversa, detalhes importantes..."></textarea></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="clearForm()">Limpar</button>
+          <button class="btn btn-primary" onclick="submitCall()"><i class="ti ti-plus"></i> Registrar ligação</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Minhas ligações <span class="chip" id="my-count">0</span></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Data</th><th>Hora</th><th>Lead</th><th>Estágio</th><th>Resultado</th><th>Objeção</th><th>Próx. passo</th></tr></thead>
+            <tbody id="my-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CLOSER_CFG = {
+  C1:{ label:'C1 · Consultivo', color:'#185FA5', bg:'#E6F1FB', role:'Qualificação + Oferta', meta:50 },
+  C2:{ label:'C2 · Fechamento', color:'#1D9E75', bg:'#E1F5EE', role:'Fechamento e Pagamento', meta:20 },
+  C3:{ label:'C3 · Reativação', color:'#BA7517', bg:'#FAEEDA', role:'Contato Inicial + Aquecimento', meta:150 }
+}
+
+let session = null
+let calls = []
+let selResultVal = null
+
+function today() { return new Date().toISOString().slice(0,10) }
+function nowTime() { return new Date().toTimeString().slice(0,5) }
+
+function bclass(r) {
+  return {Fechou:'b-fechou','Retorno agendado':'b-retorno',Objeção:'b-objecao',Perdido:'b-perdido','Sem resposta':'b-tentativa'}[r]||'b-tentativa'
+}
+function dotc(r) {
+  return {Fechou:'#1D9E75','Retorno agendado':'#185FA5',Objeção:'#BA7517',Perdido:'#A32D2D','Sem resposta':'#888780'}[r]||'#888'
+}
+
+async function doLogin() {
+  const user = document.getElementById('login-user').value
+  const pin  = document.getElementById('login-pin').value
+  const err  = document.getElementById('login-error')
+  err.style.display = 'none'
+  if(!user || !pin) { err.textContent='Selecione o usuário e informe o PIN.'; err.style.display='block'; return }
+  try {
+    const r = await fetch('/api/login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({user,pin}) })
+    if(!r.ok) { const d=await r.json(); err.textContent=d.error||'Erro ao entrar.'; err.style.display='block'; return }
+    session = await r.json()
+    document.getElementById('login-wrap').style.display = 'none'
+    document.getElementById('app-wrap').style.display = 'flex'
+    document.getElementById('user-chip').textContent = session.name
+    document.getElementById('f-time').value = nowTime()
+    buildNav()
+    await loadCalls()
+  } catch(e) { err.textContent='Erro de conexão com o servidor.'; err.style.display='block' }
+}
+
+function doLogout() {
+  session = null; calls = []
+  document.getElementById('login-wrap').style.display = 'flex'
+  document.getElementById('app-wrap').style.display = 'none'
+  document.getElementById('login-pin').value = ''
+}
+
+function buildNav() {
+  const nav = document.getElementById('main-nav')
+  if(session.role === 'gestor') {
+    nav.innerHTML = `<button class="nav-tab active" onclick="switchView('gestor',this)"><i class="ti ti-chart-bar"></i> Painel gestor</button>`
+  } else {
+    nav.innerHTML = `
+      <button class="nav-tab active" onclick="switchView('closer',this)"><i class="ti ti-phone"></i> Registrar ligação</button>
+    `
+  }
+}
+
+function switchView(id, el) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'))
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'))
+  document.getElementById('view-'+id).classList.add('active')
+  el.classList.add('active')
+}
+
+async function loadCalls() {
+  setSave('carregando...',true)
+  try {
+    const r = await fetch(`/api/calls?user=${session.user}&role=${session.role}`)
+    calls = await r.json()
+    setSave('atualizado '+nowTime(), false)
+    if(session.role==='gestor') renderGestor()
+    else renderMyLog()
+  } catch(e) { setSave('erro ao carregar', true) }
+}
+
+function setSave(msg, saving) {
+  document.getElementById('save-txt').textContent = msg
+  document.getElementById('save-dot').className = 'save-dot' + (saving?' saving':'')
+}
+
+function renderGestor() {
+  const tc = calls.filter(c=>c.date===today())
+  const total = tc.length, all = calls.length
+  const fechadas = tc.filter(c=>c.resultado==='Fechou').length
+  const retorno  = tc.filter(c=>c.resultado==='Retorno agendado').length
+  const objecao  = tc.filter(c=>c.resultado==='Objeção').length
+  const conv = total > 0 ? Math.round(fechadas/total*100) : 0
+
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi"><div class="v">${total}</div><div class="l">ligações hoje</div><div class="d d-up">${all} total acumulado</div></div>
+    <div class="kpi"><div class="v">${fechadas}</div><div class="l">fechamentos hoje</div><div class="d ${conv>=10?'d-up':'d-dn'}">${conv}% de conversão</div></div>
+    <div class="kpi"><div class="v">${retorno}</div><div class="l">retornos agendados</div><div class="d d-up">${retorno>0?'pipeline ativo':''}</div></div>
+    <div class="kpi"><div class="v">${objecao}</div><div class="l">objeções hoje</div><div class="d">${objecao>0?'ver gráfico':''}</div></div>
+  `
+
+  const cg = document.getElementById('closer-grid')
+  cg.innerHTML = ['C1','C2','C3'].map(cl => {
+    const c = CLOSER_CFG[cl]
+    const mine = tc.filter(x=>x.closer===cl)
+    const mineAll = calls.filter(x=>x.closer===cl)
+    const pct = Math.min(Math.round(mine.length/c.meta*100),100)
+    const fech = mine.filter(x=>x.resultado==='Fechou').length
+    const ret  = mine.filter(x=>x.resultado==='Retorno agendado').length
+    return `<div class="closer-card">
+      <div class="closer-head">
+        <div class="avatar" style="background:${c.bg};color:${c.color}">${cl}</div>
+        <div><div class="closer-name">${c.label}</div><div class="closer-role">${c.role}</div></div>
+      </div>
+      <div class="closer-stats">
+        <div class="stat-row"><span class="sl">Ligações hoje</span><span class="sv">${mine.length}</span></div>
+        <div class="stat-row"><span class="sl">Fechamentos</span><span class="sv" style="color:var(--green)">${fech}</span></div>
+        <div class="stat-row"><span class="sl">Retornos</span><span class="sv" style="color:var(--blue)">${ret}</span></div>
+        <div class="stat-row"><span class="sl">Total acumulado</span><span class="sv">${mineAll.length}</span></div>
+        <div class="prog-wrap"><div class="prog-label">Meta diária: ${mine.length}/${c.meta}</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${c.color}"></div></div></div>
+      </div>
+    </div>`
+  }).join('')
+
+  const obMap = {}
+  calls.filter(c=>c.objecao).forEach(c=>{obMap[c.objecao]=(obMap[c.objecao]||0)+1})
+  const maxOb = Math.max(...Object.values(obMap),1)
+  const obColors = {'Preço alto':'#185FA5','Precisa pensar':'#BA7517','Falar com cônjuge':'#1D9E75','Medo do remédio':'#A32D2D','Sem tempo agora':'#534AB7','Outro':'#888780'}
+  document.getElementById('ob-chart').innerHTML = Object.entries(obMap).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`
+    <div class="ob-row"><div class="ob-lbl">${k}</div>
+    <div class="ob-bar-wrap"><div class="ob-bar" style="width:${Math.round(v/maxOb*100)}%;background:${obColors[k]||'#888'}"></div></div>
+    <div class="ob-val">${v}</div></div>`).join('') || '<div style="font-size:12px;color:var(--text2)">Nenhuma objeção registrada</div>'
+
+  const last6 = [...calls].slice(-6).reverse()
+  document.getElementById('timeline').innerHTML = last6.map(c=>`
+    <div class="tl-item"><div class="tl-dot" style="background:${dotc(c.resultado)}"></div>
+    <div class="tl-body"><div class="tl-name">${c.lead} <span style="font-size:11px;color:var(--text2)">· ${c.closer}</span></div>
+    <div class="tl-detail">${c.resultado}${c.objecao?' · '+c.objecao:''}</div></div>
+    <div class="tl-time">${c.date===today()?c.time:c.date}</div></div>`).join('') || '<div style="font-size:12px;color:var(--text2)">Nenhuma ligação ainda</div>'
+
+  renderLog()
+}
+
+function renderLog() {
+  const fc = document.getElementById('f-closer')?.value||''
+  const fr = document.getElementById('f-result')?.value||''
+  const fd = document.getElementById('f-date')?.value||''
+  let data = calls
+  if(fc) data = data.filter(c=>c.closer===fc)
+  if(fr) data = data.filter(c=>c.resultado===fr)
+  if(fd) data = data.filter(c=>c.date===fd)
+  document.getElementById('log-tbody').innerHTML = [...data].reverse().map(c=>`
+    <tr><td>${c.date===today()?'hoje':c.date}</td><td>${c.time}</td><td><strong>${c.closer}</strong></td>
+    <td>${c.lead}</td><td style="font-size:11px;color:var(--text2)">${c.estagio}</td>
+    <td><span class="badge ${bclass(c.resultado)}">${c.resultado}</span></td>
+    <td style="font-size:11px;color:var(--text2)">${c.objecao||'—'}</td>
+    <td style="font-size:11px">${c.proximo||'—'}</td></tr>`).join('') ||
+    '<tr class="empty-row"><td colspan="8">Nenhuma ligação encontrada</td></tr>'
+}
+
+function renderMyLog() {
+  document.getElementById('my-count').textContent = calls.length + ' total'
+  document.getElementById('my-tbody').innerHTML = [...calls].reverse().map(c=>`
+    <tr><td>${c.date===today()?'hoje':c.date}</td><td>${c.time}</td><td>${c.lead}</td>
+    <td style="font-size:11px;color:var(--text2)">${c.estagio}</td>
+    <td><span class="badge ${bclass(c.resultado)}">${c.resultado}</span></td>
+    <td style="font-size:11px;color:var(--text2)">${c.objecao||'—'}</td>
+    <td style="font-size:11px">${c.proximo||'—'}</td></tr>`).join('') ||
+    '<tr class="empty-row"><td colspan="7">Nenhuma ligação ainda</td></tr>'
+}
+
+function selResult(val, el) {
+  selResultVal = val
+  const cls = {Fechou:'sel-fechou','Retorno agendado':'sel-retorno',Objeção:'sel-objecao',Perdido:'sel-perdido','Sem resposta':'sel-tentativa'}
+  document.querySelectorAll('.ro').forEach(o=>o.className='ro')
+  el.className = 'ro ' + (cls[val]||'sel-tentativa')
+}
+
+async function submitCall() {
+  const lead = document.getElementById('f-lead').value.trim()
+  const err  = document.getElementById('form-err')
+  const ok   = document.getElementById('form-ok')
+  err.style.display = 'none'
+  if(!lead || !selResultVal) {
+    err.textContent = 'Preencha o nome do lead e selecione o resultado.'
+    err.style.display = 'block'
+    return
+  }
+  const body = {
+    date: today(), time: document.getElementById('f-time').value,
+    closer: session.user.toUpperCase(),
+    lead, estagio: document.getElementById('f-estagio').value,
+    resultado: selResultVal, objecao: document.getElementById('f-objecao').value,
+    proximo: document.getElementById('f-proximo').value.trim(),
+    notas: document.getElementById('f-notas').value.trim()
+  }
+  setSave('salvando...', true)
+  try {
+    const r = await fetch('/api/calls', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) })
+    if(!r.ok) throw new Error()
+    ok.style.display = 'block'; setTimeout(()=>ok.style.display='none', 3000)
+    clearForm()
+    await loadCalls()
+  } catch(e) { err.textContent='Erro ao salvar. Tente novamente.'; err.style.display='block'; setSave('erro',true) }
+}
+
+function clearForm() {
+  document.getElementById('f-lead').value = ''
+  document.getElementById('f-proximo').value = ''
+  document.getElementById('f-notas').value = ''
+  document.getElementById('f-objecao').value = ''
+  document.getElementById('f-time').value = nowTime()
+  selResultVal = null
+  document.querySelectorAll('.ro').forEach(o=>o.className='ro')
+}
+
+async function clearAll() {
+  if(!confirm('Apagar TODOS os registros permanentemente?')) return
+  await fetch('/api/calls', { method:'DELETE' })
+  calls = []
+  renderGestor()
+}
+</script>
+</body>
+</html>
